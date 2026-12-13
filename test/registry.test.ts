@@ -1,0 +1,147 @@
+import { describe, expect, it } from "vitest";
+import { loadCatalog } from "../src/registry/catalog.ts";
+import type { Skill, Technology } from "../src/registry/schemas.ts";
+import { skill, technology } from "./catalog-fixtures.ts";
+import { temporaryProject, write } from "./project.js";
+
+async function catalog(technologies: Technology[], skills: Skill[] = []) {
+  const root = await temporaryProject();
+  for (const value of technologies) {
+    await write(
+      root,
+      `technologies/${value.category}/${value.id}.json`,
+      JSON.stringify(value),
+    );
+  }
+  for (const value of skills) {
+    await write(root, `skills/${value.id}.json`, JSON.stringify(value));
+  }
+  return () => loadCatalog(root);
+}
+
+describe("registry", () => {
+  it("loads all 40 technologies across nine categories in stable ID order", () => {
+    const result = loadCatalog("registry");
+    const ids = result.technologies.map(({ id }) => id);
+    expect(ids).toEqual(ids.toSorted());
+    expect(ids).toHaveLength(40);
+    expect(
+      new Set(result.technologies.map(({ category }) => category)).size,
+    ).toBe(9);
+    expect(result.technologiesByAlias.get("next.js")).toMatchObject({
+      id: "nextjs",
+      implies: ["react"],
+    });
+    expect(result.skills).toEqual([]);
+  });
+
+  it("loads a package signal and recommendation defined entirely in JSON", async () => {
+    const load = await catalog(
+      [
+        technology("new-tool", {
+          detection: { packages: ["@fixtures/new-tool"] },
+          recommendations: [
+            {
+              skill: "fixtures/guide",
+              priority: "optional",
+              reason: "Useful with the tool.",
+            },
+          ],
+        }),
+      ],
+      [skill("guide")],
+    );
+    expect(load().technologyById.get("new-tool")).toMatchObject({
+      detection: { packages: ["@fixtures/new-tool"] },
+      recommendations: [{ skill: "fixtures/guide" }],
+    });
+  });
+
+  it("identifies invalid source paths, placeholders and filenames", async () => {
+    const guide = skill("guide");
+    const badPath = await catalog(
+      [],
+      [
+        skill("guide", {
+          source: { ...guide.source, path: "skills/../other" },
+        }),
+      ],
+    );
+    expect(badPath).toThrow(/skills\/fixtures\/guide\.json \[source\.path\]/);
+    const placeholder = await catalog(
+      [],
+      [skill("guide", { source: { ...guide.source, commit: "0".repeat(40) } })],
+    );
+    expect(placeholder).toThrow(/\[source\.commit\]/);
+    const root = await temporaryProject();
+    await write(
+      root,
+      "technologies/backend/good.json",
+      JSON.stringify(technology("good")),
+    );
+    expect(() => loadCatalog(root)).toThrow(
+      /technologies\/backend\/good\.json \[category\/id\]/,
+    );
+  });
+
+  it("rejects unsafe file signals, unknown fields and cross-technology aliases", async () => {
+    const root = await temporaryProject();
+    await write(
+      root,
+      "technologies/frontend/bad.json",
+      JSON.stringify({
+        ...technology("bad"),
+        detection: { files: [".env"] },
+        extra: true,
+      }),
+    );
+    expect(() => loadCatalog(root)).toThrow(/detection\.files\.0/);
+    expect(() => loadCatalog(root)).toThrow(/Unrecognized key.*extra/);
+    const load = await catalog([
+      technology("a"),
+      technology("b", { aliases: ["A"] }),
+    ]);
+    expect(load).toThrow(/b\.json \[aliases\.0\]: Ambiguous alias A/);
+  });
+
+  it("reports missing references and the implication cycle chain", async () => {
+    const missing = await catalog([technology("a", { implies: ["b"] })]);
+    expect(missing).toThrow(/a\.json \[implies\.0\]: Unknown ID b/);
+    const cycle = await catalog([
+      technology("a", { implies: ["b"] }),
+      technology("b", { implies: ["a"] }),
+    ]);
+    expect(cycle).toThrow(/Cycle: a -> b -> a/);
+  });
+
+  it("rejects dependency cycles, conflicting closures and destination collisions", async () => {
+    const cycle = await catalog(
+      [],
+      [
+        skill("one", { dependencies: ["fixtures/two"] }),
+        skill("two", { dependencies: ["fixtures/one"] }),
+      ],
+    );
+    expect(cycle).toThrow(
+      /Cycle: fixtures\/one -> fixtures\/two -> fixtures\/one/,
+    );
+    const closure = await catalog(
+      [],
+      [
+        skill("one", { dependencies: ["fixtures/two", "fixtures/three"] }),
+        skill("two"),
+        skill("three", { conflicts: ["fixtures/two"] }),
+      ],
+    );
+    expect(closure).toThrow(
+      /one\.json \[dependencies\]: Impossible closure: fixtures\/three conflicts with fixtures\/two/,
+    );
+    const collision = await catalog(
+      [],
+      [skill("one"), skill("two", { installName: "one" })],
+    );
+    expect(collision).toThrow(
+      /two\.json \[installName\]: Destination name collides with fixtures\/one/,
+    );
+  });
+});

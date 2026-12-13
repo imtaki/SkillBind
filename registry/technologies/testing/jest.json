@@ -1,0 +1,8 @@
+{
+  "id": "jest",
+  "name": "Jest",
+  "category": "testing",
+  "detection": {
+    "packages": ["jest"]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "sass",
+  "name": "Sass",
+  "category": "styling",
+  "aliases": ["scss"],
+  "detection": {
+    "packages": ["sass"]
+  }
+}

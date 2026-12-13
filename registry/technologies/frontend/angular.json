@@ -1,0 +1,8 @@
+{
+  "id": "angular",
+  "name": "Angular",
+  "category": "frontend",
+  "detection": {
+    "packages": ["@angular/core"]
+  }
+}

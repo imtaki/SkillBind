@@ -1,0 +1,9 @@
+{
+  "id": "shadcn-ui",
+  "name": "shadcn/ui",
+  "category": "styling",
+  "aliases": ["shadcn"],
+  "detection": {
+    "facts": ["shadcn-components"]
+  }
+}

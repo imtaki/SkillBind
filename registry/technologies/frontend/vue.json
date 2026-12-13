@@ -1,0 +1,9 @@
+{
+  "id": "vue",
+  "name": "Vue",
+  "category": "frontend",
+  "aliases": ["vue.js"],
+  "detection": {
+    "packages": ["vue"]
+  }
+}

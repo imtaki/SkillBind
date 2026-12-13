@@ -1,0 +1,8 @@
+{
+  "id": "playwright",
+  "name": "Playwright",
+  "category": "testing",
+  "detection": {
+    "packages": ["@playwright/test"]
+  }
+}

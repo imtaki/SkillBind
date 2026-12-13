@@ -1,0 +1,8 @@
+{
+  "id": "vercel",
+  "name": "Vercel",
+  "category": "infrastructure",
+  "detection": {
+    "files": ["vercel.json"]
+  }
+}

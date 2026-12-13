@@ -1,0 +1,9 @@
+{
+  "id": "tailwindcss",
+  "name": "Tailwind CSS",
+  "category": "styling",
+  "aliases": ["tailwind"],
+  "detection": {
+    "packages": ["tailwindcss"]
+  }
+}

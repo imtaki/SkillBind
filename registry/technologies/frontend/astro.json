@@ -1,0 +1,8 @@
+{
+  "id": "astro",
+  "name": "Astro",
+  "category": "frontend",
+  "detection": {
+    "packages": ["astro"]
+  }
+}

@@ -1,6 +1,6 @@
 # SkillBind contributor guide
 
-Start with [the execution plan](docs/IMPLEMENTATION_PLAN.md) and [product scope](docs/PRODUCT.md). This repository currently contains specifications only. Begin implementation when requested. Work through the plan in dependency order, recording completed tasks and evidence in the change summary. Keep unverified agent behavior and unreviewed sources clearly marked.
+Start with [the execution plan](docs/IMPLEMENTATION_PLAN.md) and [product scope](docs/PRODUCT.md). Begin implementation when requested. Work through the plan in dependency order, recording completed tasks and evidence in the change summary. Keep unverified agent behavior and unreviewed sources clearly marked.
 
 - Use one TypeScript ESM package and pnpm. Keep terminal interaction, pure resolution, untrusted input handling and project writes separate.
 - Read [security](docs/SECURITY.md) and [configuration](docs/CONFIGURATION.md) before touching materialization or state. Every mutating command uses the same planner and writer. Never run project configuration or downloaded scripts.

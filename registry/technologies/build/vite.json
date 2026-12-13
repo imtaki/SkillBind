@@ -1,0 +1,8 @@
+{
+  "id": "vite",
+  "name": "Vite",
+  "category": "build",
+  "detection": {
+    "packages": ["vite"]
+  }
+}

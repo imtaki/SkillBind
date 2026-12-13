@@ -1,0 +1,9 @@
+{
+  "id": "github-actions",
+  "name": "GitHub Actions",
+  "category": "infrastructure",
+  "aliases": ["gha"],
+  "detection": {
+    "facts": ["github-actions-workflow"]
+  }
+}

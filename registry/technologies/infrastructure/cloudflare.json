@@ -1,0 +1,9 @@
+{
+  "id": "cloudflare",
+  "name": "Cloudflare",
+  "category": "infrastructure",
+  "aliases": ["wrangler"],
+  "detection": {
+    "files": ["wrangler.toml", "wrangler.json", "wrangler.jsonc"]
+  }
+}

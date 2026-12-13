@@ -1,0 +1,10 @@
+{
+  "id": "sveltekit",
+  "name": "SvelteKit",
+  "category": "frontend",
+  "aliases": ["svelte kit"],
+  "detection": {
+    "packages": ["@sveltejs/kit"]
+  },
+  "implies": ["svelte"]
+}

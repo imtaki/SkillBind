@@ -1,0 +1,8 @@
+{
+  "id": "typeorm",
+  "name": "TypeORM",
+  "category": "orm",
+  "detection": {
+    "packages": ["typeorm"]
+  }
+}

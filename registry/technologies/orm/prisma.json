@@ -1,0 +1,9 @@
+{
+  "id": "prisma",
+  "name": "Prisma",
+  "category": "orm",
+  "detection": {
+    "packages": ["prisma", "@prisma/client"],
+    "files": ["prisma/schema.prisma"]
+  }
+}

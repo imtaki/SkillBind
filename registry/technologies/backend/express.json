@@ -1,0 +1,9 @@
+{
+  "id": "express",
+  "name": "Express",
+  "category": "backend",
+  "aliases": ["express.js"],
+  "detection": {
+    "packages": ["express"]
+  }
+}

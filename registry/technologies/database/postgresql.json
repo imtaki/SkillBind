@@ -1,0 +1,9 @@
+{
+  "id": "postgresql",
+  "name": "PostgreSQL",
+  "category": "database",
+  "aliases": ["postgres"],
+  "detection": {
+    "facts": ["prisma-postgresql"]
+  }
+}

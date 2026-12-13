@@ -1,0 +1,9 @@
+{
+  "id": "nestjs",
+  "name": "NestJS",
+  "category": "backend",
+  "aliases": ["nest.js"],
+  "detection": {
+    "packages": ["@nestjs/core"]
+  }
+}

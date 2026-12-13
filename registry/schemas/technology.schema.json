@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "frontend",
+        "backend",
+        "languages",
+        "database",
+        "orm",
+        "styling",
+        "testing",
+        "infrastructure",
+        "build"
+      ]
+    },
+    "aliases": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "detection": {
+      "type": "object",
+      "properties": {
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:@[a-z0-9][a-z0-9._-]*\\/)?[a-z0-9][a-z0-9._-]*$"
+          },
+          "uniqueItems": true
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "next.config.js",
+              "next.config.mjs",
+              "next.config.ts",
+              "tsconfig.json",
+              "prisma/schema.prisma",
+              "Dockerfile",
+              "compose.yaml",
+              "compose.yml",
+              "docker-compose.yaml",
+              "docker-compose.yml",
+              "vercel.json",
+              "wrangler.toml",
+              "wrangler.json",
+              "wrangler.jsonc",
+              "turbo.json"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "javascript-entry",
+              "prisma-postgresql",
+              "prisma-mysql",
+              "prisma-sqlite",
+              "prisma-mongodb",
+              "shadcn-components",
+              "testing-library-package",
+              "kubernetes-manifest",
+              "github-actions-workflow"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "implies": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "uniqueItems": true
+    },
+    "recommendations": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "optional"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "skill",
+          "priority",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "category"
+  ],
+  "additionalProperties": false
+}
