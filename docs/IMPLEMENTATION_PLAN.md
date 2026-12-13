@@ -1,29 +1,30 @@
 # SkillBind implementation plan
 
-**Status** — Planning complete. Application development has not started. The proposed npm name is unreserved. Read [product](PRODUCT.md), [architecture](ARCHITECTURE.md) and [contributor instructions](../AGENTS.md) first. Use this sequence for 0.1. Each milestone depends on the preceding gate. Keep tasks small enough to test and review individually.
+**Status** — The local CLI bootstrap, initial catalog, project detection and pure planning are implemented. The package is private pending release review. Read [product](PRODUCT.md), [architecture](ARCHITECTURE.md) and [contributor instructions](../AGENTS.md) first. Use this sequence for 0.1. Each milestone depends on the preceding gate. Keep tasks small enough to test and review individually.
 
 ## M1 — Bootstrap and prove dependencies
 
-- [ ] Initialize one strict TypeScript ESM package. Pin pnpm, Node floor and dependency versions. Configure tsdown executable entry with shebang, npm bin, package file allowlist, Biome, Vitest, Changesets and MIT license with confirmed copyright holder.
-- [ ] Add pnpm scripts for lint, typecheck, test, registry:check, build and test:pack. Create a GitHub Actions matrix with read-only permissions. Start with help, version and argument errors. Keep unfinished commands out of published artifacts.
-- [ ] Prove the Vercel API contract against a controlled local fixture. Verify exact pin, no telemetry, no project writes, complete resources, duplicate and symlink rejection, cleanup and partial failure handling. Record the supported API version and runtime. Test Clack filtering with multiple selections in a narrow terminal.
-- [ ] Establish temporary project helpers and snapshots of paths and raw file hashes. Add a packed CLI smoke test outside the source tree.
+- [x] Initialize one strict TypeScript ESM package with pinned pnpm and dependencies, a Node 22.20 floor, tsdown executable, package allowlist, Biome, Vitest and Changesets.
+- [ ] Confirm the copyright holder. The local MIT notice uses provisional contributor attribution.
+- [x] Add lint, typecheck, test, registry:check, build and test:pack scripts and a read-only GitHub Actions matrix. The bootstrap CLI supports help, version and argument diagnostics.
+- [x] Exercise Skills 1.10.1 against a pinned local Git source and in a disposable stage. Record the resource-copy and retrieval limits in [architecture](ARCHITECTURE.md#retrieval-adapter). Verify Clack keyboard filtering and retained selections with 36-column test streams and a macOS pseudoterminal.
+- [x] Add disposable project helpers, path and raw file-hash snapshots, and an offline packed CLI smoke test in a fresh directory with spaces.
 
 **Gate** — Build, offline tests and packed help succeed. Any adapter shortfall has an isolated solution and regression test before enabling writes.
 
 ## M2 — Catalog and review workflow
 
-- [ ] Implement [registry schemas](REGISTRY_SPEC.md), generated JSON schemas and a deterministic loader/index. Reject invalid graphs and unsafe source records with filenames and field paths.
-- [ ] Populate the nine categories and 40 records. Add tiny synthetic skills for test fixtures only. Ship no placeholder revisions.
-- [ ] Review candidate sources individually. Record licensing, notice mapping, actual skill names, commit SHA, resource hash, applicability and justification. Add approved history preservation checks against the previous released catalog. Build the runtime bundle and test it from the tarball.
+- [x] Implement [registry schemas](REGISTRY_SPEC.md), generated JSON schemas and a deterministic loader/index. Reject invalid graphs and unsafe source records with filenames and field paths.
+- [x] Populate the nine categories and 40 technology records. Exercise JSON-only recommendations with synthetic skills in disposable tests. Build the deterministic catalog and read it from the installed tarball.
+- [ ] Review candidate sources individually. Record licensing, notice mapping, actual skill names, commit SHA, resource hash, applicability and justification. The bundled skill list is empty pending human review. Add approved history preservation checks as the first approved pins are introduced.
 
 **Gate** — Catalog validates offline. A contributor can add a standard package-based detection rule and recommendation using only JSON and tests. Review can continue toward the 8–15 target through beta.
 
 ## M3 — Detection and pure planning
 
-- [ ] Parse bounded static project facts and reliable agent signals. Return evidence, warnings and unknowns. Keep manual selection viable without package.json.
-- [ ] Implement implications, recommendation ordering, merged reasons, exclusions, graph closure, dependency order, orphan handling and conflict reports. Write pure unit tests before terminal integration.
-- [ ] Implement desired-target mapping with deduplication and a pure plan diff over provided state snapshots. Include create, restore, update, remove, unchanged, adoption and conflict cases.
+- [x] Parse bounded static project facts and agent-specific project markers. Keep manual choices available and record evidence, warnings and unknowns. Cover supported, malformed and ambiguous inputs in [detection fixtures](../test/detection.test.ts).
+- [x] Expand implications, merge and order recommendations, honor exclusions, resolve closures in dependency order, and report conflicts and orphan choices. Cover these in [pure planning tests](../test/planning.test.ts).
+- [x] Deduplicate destinations and classify changes from supplied ownership and filesystem observations. Fixtures plan a Next.js project from detection through target changes and confirm selective removal preserves shared dependencies and destinations.
 
 **Gate** — The same facts and catalog always produce the same plan. No IO in core. Fixtures prove shared dependencies and shared agent directories survive selective removal.
 

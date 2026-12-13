@@ -2,6 +2,8 @@
 
 Author one JSON file per definition under registry/technologies/<category>/<id>.json and registry/skills/<publisher>/<slug>.json. Generate matching schemas under registry/schemas/. Validate with strict Zod objects, reject unknown fields, require normalized lowercase kebab-case identifiers, and sort by stable IDs. Do not fetch a live catalog at runtime.
 
+Run `pnpm registry:check` to validate definitions, graphs and schema freshness. Run `pnpm registry:generate` after changing validation schemas. The build writes the sorted `dist/catalog.json` bundled in the tarball. Empty optional lists can be omitted from definition files. The initial bundle has 40 technology records and zero approved skill pins.
+
 ## Shape examples
 
 Illustrative only. Placeholder pins and hashes must fail production validation.
@@ -55,6 +57,15 @@ Package signals are exact direct keys in dependencies, devDependencies, optional
 | build | vite (vite), webpack (webpack), turborepo (turbo or turbo.json) |
 
 Expand shorthand file families to literal permitted names in definitions. Parse metadata as data only. Do not evaluate config, read secrets or crawl the repository. Warn on malformed, oversized or ambiguous evidence. Provide manual selection for every record. Keep implications explicit, e.g. Next.js implies React. Display them with their reasons. Save selected roots, derive implied records.
+
+The detection layer supplies these facts from bounded metadata reads.
+
+- `javascript-entry` matches a relative JS entry declared in `main`, `module`, `bin`, or `exports`. `testing-library-package` matches direct dependencies in the `@testing-library` scope.
+- `prisma-postgresql`, `prisma-mysql`, `prisma-sqlite` and `prisma-mongodb` require one supported literal provider in `prisma/schema.prisma`. Driver packages alone produce suggestions. [Prisma schema reference](https://www.prisma.io/docs/orm/v7/reference/prisma-schema-reference)
+- `shadcn-components` requires style plus component and utility aliases in `components.json`. [shadcn/ui configuration](https://ui.shadcn.com/docs/components-json)
+- `kubernetes-manifest` checks common built-in resource shapes in `deployment`, `k8s` and `kubernetes` YAML files at the root and `deployment` YAML files in `k8s/` or `kubernetes/`. `github-actions-workflow` checks direct YAML files in `.github/workflows`.
+
+File contents are limited to 1 MiB per detection input, and evidence directory listings are limited to 128 entries per directory. The regular-file presence allowlist lives in the [registry schema](../src/registry/schemas.ts).
 
 ## Resolution rules
 

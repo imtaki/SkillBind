@@ -1,0 +1,8 @@
+{
+  "id": "react",
+  "name": "React",
+  "category": "frontend",
+  "detection": {
+    "packages": ["react"]
+  }
+}

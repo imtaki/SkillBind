@@ -1,0 +1,8 @@
+{
+  "id": "webpack",
+  "name": "webpack",
+  "category": "build",
+  "detection": {
+    "packages": ["webpack"]
+  }
+}

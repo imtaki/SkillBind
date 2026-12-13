@@ -1,0 +1,8 @@
+{
+  "id": "supabase",
+  "name": "Supabase",
+  "category": "database",
+  "detection": {
+    "packages": ["@supabase/supabase-js"]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "testing-library",
+  "name": "Testing Library",
+  "category": "testing",
+  "detection": {
+    "facts": ["testing-library-package"]
+  }
+}

@@ -17,6 +17,12 @@ One npm package using TypeScript strict mode, ESM, pnpm, Commander, Clack, Picoc
 
 Pass small typed values and injected IO functions. Keep the core runnable with in-memory fixtures. Avoid a plugin system. Build the runtime catalog deterministically from the reviewed source JSON. Ensure the packed CLI can locate it outside the development checkout.
 
+## Planning inputs
+
+Detection inspects only the canonical project root and allowlisted paths beneath it. It returns explicit strong matches, driver suggestions, unknown technology and agent IDs, and input warnings. Manual choices and remembered exclusions enter the resolver independently of detection. Skill resolution gives each dependency the selected roots that require it, so selective removal keeps dependencies in use and surfaces orphan choices.
+
+The target planner compares desired targets with supplied ownership and filesystem observations. Each distinct path gets one planned operation. A missing observation blocks the plan, identical unmanaged bytes require adoption approval, and modified or unsafe paths require conflict handling. Dependency targets appear before dependents for installation and after dependents for removal. Lock validation, filesystem inspection for installation and write approval belong to M4.
+
 ## Execution
 
 1. Use the current directory as project root. Resolve its canonical location once. Never walk into parents or nested workspaces. Load state, catalog and relevant project signals. Reject invalid state before network access.
@@ -27,7 +33,9 @@ Pass small typed values and injected IO functions. Keep the core runnable with i
 
 ## Retrieval adapter
 
-Verify the selected version's resolveSource and installSkills functions against a local test upstream. Pass exact reviewed ref, compare returned commit and declared directory and name. Copy only the selected skill to a private temporary cwd with universal target, copy mode, lockfile and telemetry disabled, duplicate names rejected and symlinks rejected. Never inherit implicit agent selection or project configuration. Treat warnings about skipped content and any per-item failure as failed staging. Dispose sources and temporary state on every exit. Check preservation of all reviewed resources and required notices. If the API cannot enforce these controls, isolate an alternative pinned retrieval path behind the same contract and document the limitation before enabling it.
+The bootstrap [contract tests](../test/skills-api.test.ts) exercise `skills@1.10.1` with Node 22.23.3 on macOS. A public-shaped source uses a local Git fixture and mocked GitHub repository metadata. The tests verify an older exact commit, the skill path and name, universal copy mode, duplicate and link rejection, clone disposal, binary and hidden resources, and project bytes. They verify the repository lookup is the only fetch in this fixture with telemetry disabled. The API can report successful copies and failures in the same response. It also silently discards `metadata.json` when copying a selected skill.
+
+Before enabling writes, implement bounded pinned retrieval behind the staging contract. Read the immutable GitHub tree and reviewed notices directly, validate entry types and paths, and verify every file against the reviewed payload hash. Reject incomplete trees and unavailable pins. The Skills package currently serves as a development-only reference for the fixture. The [pinned Skills API](https://raw.githubusercontent.com/vercel-labs/skills/71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862/docs/api.md) checks cancellation between operations, and its Git retrieval can initialize submodules. The production staging path needs an enforced deadline and a resource budget.
 
 ## Agent targets
 
@@ -42,3 +50,5 @@ Initial paths follow the [upstream compatibility table](https://github.com/verce
 | github-copilot | GitHub Copilot | .agents/skills |
 
 Use physical copies with independent target checks. Shared directories may be discovered by additional agents. Selection controls destinations, not agent isolation. Removing one of several consumers leaves the shared target intact. Detect using reliable agent-specific local markers or read-only API signals. A shared directory alone cannot identify which agent is installed.
+
+Detection uses project-level marker presence as evidence of configuration. The contents of agent settings and rules are left unread, and native client installation and discovery still require verification. The local markers are Claude Code’s `.claude/settings.json` and `.claude/settings.local.json`, Codex’s `.codex/config.toml`, Cursor’s `.cursor/rules/*.mdc` and `.cursorrules`, OpenCode’s `opencode.json` and `opencode.jsonc`, and GitHub Copilot’s `.github/copilot-instructions.md`. [Claude Code settings](https://code.claude.com/docs/en/settings), [Codex configuration](https://developers.openai.com/codex/config-basic), [Cursor project rules](https://forum.cursor.com/t/how-to-use-project-rules-on-existing-file/130650), [OpenCode configuration](https://opencode.ai/docs/config/), [GitHub Copilot instructions](https://docs.github.com/en/copilot/reference/custom-instructions-support).

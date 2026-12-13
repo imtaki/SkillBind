@@ -1,0 +1,8 @@
+{
+  "id": "hono",
+  "name": "Hono",
+  "category": "backend",
+  "detection": {
+    "packages": ["hono"]
+  }
+}

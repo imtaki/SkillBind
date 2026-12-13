@@ -1,0 +1,14 @@
+{
+  "id": "docker",
+  "name": "Docker",
+  "category": "infrastructure",
+  "detection": {
+    "files": [
+      "Dockerfile",
+      "compose.yaml",
+      "compose.yml",
+      "docker-compose.yaml",
+      "docker-compose.yml"
+    ]
+  }
+}

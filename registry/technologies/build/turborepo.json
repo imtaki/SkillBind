@@ -1,0 +1,10 @@
+{
+  "id": "turborepo",
+  "name": "Turborepo",
+  "category": "build",
+  "aliases": ["turbo"],
+  "detection": {
+    "packages": ["turbo"],
+    "files": ["turbo.json"]
+  }
+}

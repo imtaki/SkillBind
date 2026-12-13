@@ -1,0 +1,9 @@
+{
+  "id": "kubernetes",
+  "name": "Kubernetes",
+  "category": "infrastructure",
+  "aliases": ["k8s"],
+  "detection": {
+    "facts": ["kubernetes-manifest"]
+  }
+}

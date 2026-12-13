@@ -1,0 +1,8 @@
+{
+  "id": "vitest",
+  "name": "Vitest",
+  "category": "testing",
+  "detection": {
+    "packages": ["vitest"]
+  }
+}

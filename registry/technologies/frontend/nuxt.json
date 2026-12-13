@@ -1,0 +1,10 @@
+{
+  "id": "nuxt",
+  "name": "Nuxt",
+  "category": "frontend",
+  "aliases": ["nuxt.js"],
+  "detection": {
+    "packages": ["nuxt"]
+  },
+  "implies": ["vue"]
+}

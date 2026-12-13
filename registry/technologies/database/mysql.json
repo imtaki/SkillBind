@@ -1,0 +1,8 @@
+{
+  "id": "mysql",
+  "name": "MySQL",
+  "category": "database",
+  "detection": {
+    "facts": ["prisma-mysql"]
+  }
+}

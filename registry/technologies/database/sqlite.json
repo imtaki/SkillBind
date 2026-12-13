@@ -1,0 +1,8 @@
+{
+  "id": "sqlite",
+  "name": "SQLite",
+  "category": "database",
+  "detection": {
+    "facts": ["prisma-sqlite"]
+  }
+}

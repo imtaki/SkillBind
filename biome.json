@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!!dist",
+      "!!.pnpm-store",
+      "!!registry/schemas",
+      "!**/*.md"
+    ]
+  },
+  "formatter": { "indentStyle": "space" }
+}

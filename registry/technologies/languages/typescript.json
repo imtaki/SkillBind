@@ -1,0 +1,10 @@
+{
+  "id": "typescript",
+  "name": "TypeScript",
+  "category": "languages",
+  "aliases": ["ts"],
+  "detection": {
+    "packages": ["typescript"],
+    "files": ["tsconfig.json"]
+  }
+}

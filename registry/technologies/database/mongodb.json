@@ -1,0 +1,9 @@
+{
+  "id": "mongodb",
+  "name": "MongoDB",
+  "category": "database",
+  "aliases": ["mongo"],
+  "detection": {
+    "facts": ["prisma-mongodb"]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "drizzle",
+  "name": "Drizzle",
+  "category": "orm",
+  "aliases": ["drizzle orm"],
+  "detection": {
+    "packages": ["drizzle-orm"]
+  }
+}

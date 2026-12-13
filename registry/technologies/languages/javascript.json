@@ -1,0 +1,9 @@
+{
+  "id": "javascript",
+  "name": "JavaScript",
+  "category": "languages",
+  "aliases": ["js"],
+  "detection": {
+    "facts": ["javascript-entry"]
+  }
+}

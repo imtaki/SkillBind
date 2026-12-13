@@ -1,0 +1,11 @@
+{
+  "id": "nextjs",
+  "name": "Next.js",
+  "category": "frontend",
+  "aliases": ["next", "next.js"],
+  "detection": {
+    "packages": ["next"],
+    "files": ["next.config.js", "next.config.mjs", "next.config.ts"]
+  },
+  "implies": ["react"]
+}

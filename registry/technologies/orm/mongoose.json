@@ -1,0 +1,8 @@
+{
+  "id": "mongoose",
+  "name": "Mongoose",
+  "category": "orm",
+  "detection": {
+    "packages": ["mongoose"]
+  }
+}

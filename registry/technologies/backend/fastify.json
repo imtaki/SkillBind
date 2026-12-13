@@ -1,0 +1,8 @@
+{
+  "id": "fastify",
+  "name": "Fastify",
+  "category": "backend",
+  "detection": {
+    "packages": ["fastify"]
+  }
+}
