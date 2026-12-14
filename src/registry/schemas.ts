@@ -19,7 +19,7 @@ const sourcePath = z
         .every((part) => !part.endsWith(".") && !deviceName.test(part)),
     "Expected a portable, repository-relative path",
   );
-const unique = <T extends z.ZodType>(item: T) =>
+export const unique = <T extends z.ZodType>(item: T) =>
   z
     .array(item)
     .refine(

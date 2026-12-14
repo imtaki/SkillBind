@@ -1,9 +1,9 @@
-import { type AgentId, agents } from "../agents/catalog.ts";
+import { type AgentId, type AgentRoot, agents } from "../agents/catalog.ts";
 import type { Skill } from "../registry/schemas.ts";
 import type { SkillResolution } from "./skills.ts";
 
 export type SkillTarget = {
-  readonly path: string;
+  readonly path: `${AgentRoot}/${string}`;
   readonly skill: Skill;
   readonly agents: readonly AgentId[];
   readonly requiredBy: readonly string[];
@@ -17,7 +17,7 @@ export function desiredTargets(
     throw new Error("Resolve skill conflicts before planning targets");
   if (selectedAgents.length === 0)
     throw new Error("Select at least one agent before planning targets");
-  const byRoot = new Map<string, AgentId[]>();
+  const byRoot = new Map<AgentRoot, AgentId[]>();
   for (const id of [...new Set(selectedAgents)].sort()) {
     const root = agents[id].root;
     const consumers = byRoot.get(root) ?? [];

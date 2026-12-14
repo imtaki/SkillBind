@@ -1,6 +1,6 @@
 # SkillBind implementation plan
 
-**Status** — The local CLI bootstrap, initial catalog, project detection and pure planning are implemented. The package is private pending release review. Read [product](PRODUCT.md), [architecture](ARCHITECTURE.md) and [contributor instructions](../AGENTS.md) first. Use this sequence for 0.1. Each milestone depends on the preceding gate. Keep tasks small enough to test and review individually.
+**Status** — The local CLI bootstrap, initial catalog, project detection, pure planning and alpha installer are implemented. The alpha gate uses disposable fixtures. M5 connects the installer to the CLI. The package is private pending release review. Read [product](PRODUCT.md), [architecture](ARCHITECTURE.md) and [contributor instructions](../AGENTS.md) first. Use this sequence for 0.1. Each milestone depends on the preceding gate. Keep tasks small enough to test and review individually.
 
 ## M1 — Bootstrap and prove dependencies
 
@@ -30,10 +30,10 @@
 
 ## M4 — State and safe execution · alpha
 
-- [ ] Implement [state v1](CONFIGURATION.md), serialization and strict lock validation. Distinguish selected roots from dependencies. Preserve old pins during unrelated operations.
-- [ ] Implement [security controls](SECURITY.md), source staging, canonical hashing, target classification, conflict policy and diff display data. Prevent arbitrary lock-driven fetches or writes.
-- [ ] Implement approval-bound execution, guard acquisition, revalidation, verified backups, reversible target swaps, state replacement, verification and recovery diagnostics. Keep dry-run read-only in the checkout.
-- [ ] Test idempotent install, modified content, historical restoration, network failure and rollback fault injection. Verify existing files from other managers remain untouched.
+- [x] Implement [state v1](CONFIGURATION.md), serialization and strict lock validation. Distinguish selected roots from dependencies. Preserve old pins during unrelated operations. See [state fixtures](../test/state.test.ts).
+- [x] Implement [security controls](SECURITY.md), source staging, canonical hashing, target classification, conflict policy and diff display data. Prevent arbitrary lock-driven fetches or writes. See [staging fixtures](../test/staging.test.ts).
+- [x] Implement approval-bound execution, guard acquisition, revalidation, verified backups, reversible target swaps, state replacement, verification and recovery diagnostics. Keep dry-run read-only in the checkout.
+- [x] Test idempotent install, modified content, historical restoration, network failure and rollback fault injection. Verify existing files from other managers remain untouched. Regression fixtures cover late edits to parked files, blocked dotenv reads, manual config reconciliation and executable file modes. See [transaction fixtures](../test/transaction.test.ts).
 
 **Gate** — Local alpha can plan, apply and restore fixtures safely without the wizard. Failure tests prove preservation or identify retained recovery files.
 
