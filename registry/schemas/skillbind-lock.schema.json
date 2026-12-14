@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "lockfileVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "skills": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "github"
+              },
+              "repository": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\\/[A-Za-z0-9_.-]{1,100}$"
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]+(?:\\/[A-Za-z0-9._-]+)*$"
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^(?!([a-f0-9])\\1{39}$)[a-f0-9]{40}$"
+              }
+            },
+            "required": [
+              "type",
+              "repository",
+              "path",
+              "commit"
+            ],
+            "additionalProperties": false
+          },
+          "integrity": {
+            "type": "string",
+            "pattern": "^sha256-(?!([a-f0-9])\\1{63}$)[a-f0-9]{64}$"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "uniqueItems": true
+          },
+          "targets": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(\\.claude\\/skills|\\.agents\\/skills)\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "integrity",
+          "dependencies",
+          "targets"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "lockfileVersion",
+    "skills"
+  ],
+  "additionalProperties": false
+}

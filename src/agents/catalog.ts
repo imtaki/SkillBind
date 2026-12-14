@@ -23,4 +23,5 @@ export const agents = {
 } as const;
 
 export type AgentId = keyof typeof agents;
+export type AgentRoot = (typeof agents)[AgentId]["root"];
 export const agentIds = Object.keys(agents) as AgentId[];
