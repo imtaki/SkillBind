@@ -36,6 +36,10 @@ try {
     "dist/catalog.json",
     "dist/cli.mjs",
     "dist/commander.LICENSE",
+    "dist/schemas/skill.schema.json",
+    "dist/schemas/skillbind-lock.schema.json",
+    "dist/schemas/skillbind.schema.json",
+    "dist/schemas/technology.schema.json",
     "package.json",
   ]);
 
@@ -65,12 +69,24 @@ try {
   );
   assert.ok(catalog.technologies.some(({ id }) => id === "nextjs"));
   assert.equal(catalog.technologies.length, 40);
+  for (const [name, version] of [
+    ["skillbind", "version"],
+    ["skillbind-lock", "lockfileVersion"],
+  ]) {
+    const schema = JSON.parse(
+      await readFile(
+        join(installed, `dist/schemas/${name}.schema.json`),
+        "utf8",
+      ),
+    );
+    assert.equal(schema.properties[version].const, 1);
+  }
   const cli = (flag) => pnpm(["exec", "skillbind", flag], { cwd: fixture });
   assert.match(cli("--help"), /^Usage: skillbind \[options\]/);
   assert.equal(cli("--version").trim(), metadata.version);
   assert.throws(() => cli("--unknown"), { status: 2 });
   console.log(
-    "Packed CLI passed help, version, argument-error, and catalog smoke checks.",
+    "Packed CLI passed help, version, argument-error, catalog, and state-schema smoke checks.",
   );
 } finally {
   await rm(root, { force: true, recursive: true });
