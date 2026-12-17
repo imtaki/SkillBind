@@ -16,8 +16,10 @@ export const maxStateBytes = 1024 * 1024;
 const guidance =
   "Restore valid state from Git or reconcile with configure when available.";
 
+export class InvalidProjectState extends Error {}
+
 function invalid(file: string, reason: string): never {
-  throw new Error(`${file}: ${reason}. ${guidance}`);
+  throw new InvalidProjectState(`${file}: ${reason}. ${guidance}`);
 }
 
 // JSON.parse collapses duplicate object keys before the schema sees them.

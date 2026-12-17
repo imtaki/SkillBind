@@ -23,7 +23,9 @@
     "registry:check": "node scripts/registry.ts check",
     "registry:generate": "node scripts/registry.ts schemas",
     "build": "tsdown && node scripts/registry.ts bundle",
-    "test:pack": "node scripts/test-pack.mjs"
+    "test:pack": "node scripts/test-pack.mjs",
+    "website:dev": "pnpm --filter @skillbind/website dev",
+    "website:build": "pnpm --filter @skillbind/website build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

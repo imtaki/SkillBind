@@ -4,6 +4,10 @@
     "includes": [
       "**",
       "!!dist",
+      "!!.impeccable",
+      "!!website/.next",
+      "!!website/out",
+      "!!website/next-env.d.ts",
       "!!.pnpm-store",
       "!!registry/schemas",
       "!**/*.md"

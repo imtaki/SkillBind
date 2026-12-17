@@ -7,6 +7,7 @@ import type { ProjectConfig } from "../config/schemas.ts";
 import {
   type ApprovedHistory,
   configFile,
+  InvalidProjectState,
   lockFile,
   lockFor,
   maxStateBytes,
@@ -24,7 +25,7 @@ import {
   type TargetObservation,
 } from "../core/targets.ts";
 import type { Skill } from "../registry/schemas.ts";
-import { inspectProject } from "./filesystem.ts";
+import { inspectProject, type ProjectFiles } from "./filesystem.ts";
 import { stageGitHub } from "./github.ts";
 import {
   diffFiles,
@@ -39,11 +40,55 @@ export type PlanOptions = {
   catalog: ReadonlyMap<string, Skill>;
   history?: ApprovedHistory;
   intent: { kind: "install" } | { kind: "configure"; config: ProjectConfig };
+  expectedState?: StateSnapshot;
   decisions?: ReadonlyMap<string, "adopt" | "backup">;
   stage?: (skill: Skill, signal?: AbortSignal) => Promise<Payload>;
   recoveryHome?: string;
   signal?: AbortSignal;
 };
+
+type StateSnapshot = readonly [Buffer | undefined, Buffer | undefined];
+
+async function readState(project: ProjectFiles) {
+  const read = async (path: string) => {
+    try {
+      return await project.readFile(path, maxStateBytes);
+    } catch (error) {
+      throw new InvalidProjectState(
+        `Unable to read ${path} safely. Check the project state files.`,
+        { cause: error },
+      );
+    }
+  };
+  return Promise.all([read(configFile), read(lockFile)]);
+}
+
+export async function inspectSelection(
+  cwd: string,
+  catalog: ReadonlyMap<string, Skill>,
+  history?: ApprovedHistory,
+) {
+  const project = await inspectProject(cwd);
+  const [config, lock] = await readState(project);
+  const bytes: StateSnapshot = [config?.bytes, lock?.bytes];
+  const saved = config || lock ? parseConfig(config?.bytes) : undefined;
+  const previous =
+    saved && lock
+      ? readLockedSelection(
+          saved,
+          parseLock(lock.bytes),
+          catalog,
+          history,
+          true,
+        )
+      : undefined;
+  return {
+    root: project.root,
+    bytes,
+    config: saved,
+    previous: previous?.resolution,
+  };
+}
 
 const isWithin = (root: string, path: string) => {
   const child = relative(root, path);
@@ -67,11 +112,17 @@ export async function preparePlan(options: PlanOptions) {
   const { intent, catalog, history, signal } = options;
   signal?.throwIfAborted();
   const project = await inspectProject(options.cwd);
-  const stateBytes = await Promise.all([
-    project.readFile(configFile, maxStateBytes),
-    project.readFile(lockFile, maxStateBytes),
-  ]);
+  const stateBytes = await readState(project);
   const [configBytes, lockBytes] = stateBytes.map((entry) => entry?.bytes);
+  if (
+    options.expectedState?.some((bytes, index) => {
+      const current = stateBytes[index]?.bytes;
+      return bytes ? !current?.equals(bytes) : current !== undefined;
+    })
+  )
+    throw new InvalidProjectState(
+      "Project state changed during setup. Run skillbind init again.",
+    );
   const savedConfig =
     configBytes || lockBytes || intent.kind === "install"
       ? parseConfig(configBytes)

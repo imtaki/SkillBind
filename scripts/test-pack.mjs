@@ -34,12 +34,20 @@ try {
   assert.deepEqual(result.files.map(({ path }) => path).sort(), [
     "LICENSE",
     "dist/catalog.json",
+    "dist/clack-core.LICENSE",
+    "dist/clack-prompts.LICENSE",
     "dist/cli.mjs",
     "dist/commander.LICENSE",
+    "dist/fast-string-truncated-width.LICENSE",
+    "dist/fast-string-width.LICENSE",
+    "dist/fast-wrap-ansi.LICENSE",
     "dist/schemas/skill.schema.json",
     "dist/schemas/skillbind-lock.schema.json",
     "dist/schemas/skillbind.schema.json",
     "dist/schemas/technology.schema.json",
+    "dist/sisteransi.LICENSE",
+    "dist/yaml.LICENSE",
+    "dist/zod.LICENSE",
     "package.json",
   ]);
 
@@ -81,12 +89,18 @@ try {
     );
     assert.equal(schema.properties[version].const, 1);
   }
-  const cli = (flag) => pnpm(["exec", "skillbind", flag], { cwd: fixture });
+  const cli = (...args) =>
+    pnpm(["exec", "skillbind", ...args], { cwd: fixture });
   assert.match(cli("--help"), /^Usage: skillbind \[options\]/);
   assert.equal(cli("--version").trim(), metadata.version);
   assert.throws(() => cli("--unknown"), { status: 2 });
+  assert.match(cli("init", "--help"), /--plain/);
+  assert.throws(() => cli("init", "--dry-run"), {
+    status: 3,
+    stderr: /requires an interactive terminal/,
+  });
   console.log(
-    "Packed CLI passed help, version, argument-error, catalog, and state-schema smoke checks.",
+    "Packed CLI passed help, version, argument-error, redirected init, catalog, and state-schema smoke checks.",
   );
 } finally {
   await rm(root, { force: true, recursive: true });
