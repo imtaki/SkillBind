@@ -1,5 +1,12 @@
 name: CI
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -28,3 +35,7 @@ jobs:
       - run: pnpm registry:check
       - run: pnpm build
       - run: pnpm test:pack
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == '22.20.0'
+        run: pnpm website:build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /SkillBind

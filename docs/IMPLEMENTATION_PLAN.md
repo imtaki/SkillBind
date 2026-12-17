@@ -1,6 +1,6 @@
 # SkillBind implementation plan
 
-**Status** — The local CLI bootstrap, initial catalog, project detection, pure planning and alpha installer are implemented. The alpha gate uses disposable fixtures. M5 connects the installer to the CLI. The package is private pending release review. Read [product](PRODUCT.md), [architecture](ARCHITECTURE.md) and [contributor instructions](../AGENTS.md) first. Use this sequence for 0.1. Each milestone depends on the preceding gate. Keep tasks small enough to test and review individually.
+**Status** — The local CLI bootstrap, initial catalog, project detection, pure planning, alpha installer and interactive initialization are implemented. The package is private pending release review. Read [product](PRODUCT.md), [architecture](ARCHITECTURE.md) and [contributor instructions](../AGENTS.md) first. Use this sequence for 0.1. Each milestone depends on the preceding gate. Keep tasks small enough to test and review individually.
 
 ## M1 — Bootstrap and prove dependencies
 
@@ -39,9 +39,9 @@
 
 ## M5 — Interactive initialization
 
-- [ ] Build [the CLI experience](CLI_SPEC.md) with shared prompt adapters and plain output. Implement grouped search, keyboard navigation, single-choice decisions and accessible fallback. Preserve selections on back.
-- [ ] Connect init to detection, agent selection, recommendation details, dependency and conflict decisions, final preview and approved execution. Wire repeated init and cancellation.
-- [ ] Verify keyboard-only workflows, interrupted input, narrow Windows terminals, visible status without color and no-op completion.
+- [x] Build [the CLI experience](CLI_SPEC.md) with shared prompt adapters and plain output. Implement grouped search, keyboard navigation, single-choice decisions and accessible fallback. Preserve selections on back.
+- [x] Connect init to detection, agent selection, recommendation details, dependency and conflict decisions, final preview and approved execution. Wire repeated init and cancellation.
+- [x] Verify keyboard-only dry run and approved setup in a Windows pseudoterminal with color suppressed. Repeat setup at 36 columns and verify a no-op restore. [Wizard fixtures](../test/init.test.ts) exercise narrow picker navigation, interrupted input, state races, byte-preserving dry run and cancellation, shared targets, remembered exclusions and explicit adoption under `--yes`. Recommendation and installation fixtures use synthetic skills. Native agent recognition and the cross-platform release matrix remain open.
 
 **Gate** — A tester can configure a blank repository and customize a detected stack. Cancellation before confirmation leaves identical project bytes.
 
