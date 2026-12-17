@@ -80,3 +80,23 @@ File contents are limited to 1 MiB per detection input, and evidence directory l
 Review candidates from [Vercel](https://github.com/vercel-labs/agent-skills), [Next.js](https://github.com/vercel/next.js/tree/canary/skills), [Prisma](https://github.com/prisma/skills), [Supabase](https://github.com/supabase/agent-skills), [shadcn](https://github.com/shadcn-ui/ui/tree/main/skills/shadcn) and [Anthropic](https://github.com/anthropics/skills). No candidate is approved by this list.
 
 Check provenance, permitted redistribution, attribution, trigger specificity, relevant versions, duplicate guidance, scripts, links, external calls and hidden instructions. Keep version-sensitive advice optional or omit when applicability is uncertain. Review upstream diffs at immutable pins and verify final hashes independently. Changes require a registry PR, fixture and human approval. Keep previous approved tuples needed for restoration in a bundled historical index. Mark revoked entries blocked for new writes with an actionable diagnostic. No unreviewed live search fallback.
+
+### Previous revisions
+
+When replacing or retiring a reviewed pin, copy its full skill definition into
+`registry/history/<publisher>/<slug>.json` before changing the current catalog.
+Each file has the skill `id` and a `revisions` array. Each array entry has a
+`skill` object containing the old definition and an optional `revoked` boolean.
+Use the [history schema](../registry/schemas/history.schema.json) to validate the
+record. Keep old dependencies, conflicts, notices, install names and hashes
+intact. Historical dependencies can refer to skills that have also retired.
+
+A pin can appear once across the current catalog and history for its ID. To
+revoke the current pin, move it into history with `revoked: true`, then replace
+or remove the current definition and adjust its recommendations. The CLI
+recognizes the old lock and can list or remove existing copies. It blocks
+restoring the revoked bytes or writing them to another target.
+
+History ships in the same static catalog. It supplies metadata for validating
+existing locks. Browsing, recommendations and new installs use the current
+skill list.

@@ -39,7 +39,10 @@ export type PlanOptions = {
   cwd: string;
   catalog: ReadonlyMap<string, Skill>;
   history?: ApprovedHistory;
-  intent: { kind: "install" } | { kind: "configure"; config: ProjectConfig };
+  intent:
+    | { kind: "install" }
+    | { kind: "configure"; config: ProjectConfig }
+    | { kind: "update"; advance: ReadonlySet<string> };
   expectedState?: StateSnapshot;
   decisions?: ReadonlyMap<string, "adopt" | "backup">;
   stage?: (skill: Skill, signal?: AbortSignal) => Promise<Payload>;
@@ -67,6 +70,7 @@ export async function inspectSelection(
   cwd: string,
   catalog: ReadonlyMap<string, Skill>,
   history?: ApprovedHistory,
+  reconcile = true,
 ) {
   const project = await inspectProject(cwd);
   const [config, lock] = await readState(project);
@@ -79,7 +83,7 @@ export async function inspectSelection(
           parseLock(lock.bytes),
           catalog,
           history,
-          true,
+          reconcile,
         )
       : undefined;
   return {
@@ -87,6 +91,7 @@ export async function inspectSelection(
     bytes,
     config: saved,
     previous: previous?.resolution,
+    revoked: previous?.revoked,
   };
 }
 
@@ -121,14 +126,14 @@ export async function preparePlan(options: PlanOptions) {
     })
   )
     throw new InvalidProjectState(
-      "Project state changed during setup. Run skillbind init again.",
+      "Project state changed while preparing the plan. Run the command again.",
     );
   const savedConfig =
-    configBytes || lockBytes || intent.kind === "install"
+    configBytes || lockBytes || intent.kind !== "configure"
       ? parseConfig(configBytes)
       : undefined;
   const savedLock =
-    lockBytes || intent.kind === "install" ? parseLock(lockBytes) : undefined;
+    lockBytes || intent.kind !== "configure" ? parseLock(lockBytes) : undefined;
   const saved =
     savedConfig && savedLock
       ? readLockedSelection(
@@ -146,7 +151,12 @@ export async function preparePlan(options: PlanOptions) {
   const desired =
     intent.kind === "install" && saved
       ? saved.resolution
-      : resolveWithLockedPins(configuration, catalog, saved?.resolution);
+      : resolveWithLockedPins(
+          configuration,
+          catalog,
+          saved?.resolution,
+          intent.kind === "update" ? intent.advance : undefined,
+        );
   const nextLock = lockFor(configuration, desired);
   const { revoked } = validateLock(configuration, nextLock, catalog, history);
   const before = saved?.owned ?? [];

@@ -1,6 +1,6 @@
 # SkillBind implementation plan
 
-**Status** — The local CLI bootstrap, initial catalog, project detection, pure planning, alpha installer and interactive initialization are implemented. The package is private pending release review. Read [product](PRODUCT.md), [architecture](ARCHITECTURE.md) and [contributor instructions](../AGENTS.md) first. Use this sequence for 0.1. Each milestone depends on the preceding gate. Keep tasks small enough to test and review individually.
+**Status** — The local CLI implements interactive initialization and the six project lifecycle commands. The package is private pending release review. Read [product](PRODUCT.md), [architecture](ARCHITECTURE.md) and [contributor instructions](../AGENTS.md) first. Use this sequence for 0.1. Each milestone depends on the preceding gate. Keep tasks small enough to test and review individually.
 
 ## M1 — Bootstrap and prove dependencies
 
@@ -16,6 +16,7 @@
 
 - [x] Implement [registry schemas](REGISTRY_SPEC.md), generated JSON schemas and a deterministic loader/index. Reject invalid graphs and unsafe source records with filenames and field paths.
 - [x] Populate the nine categories and 40 technology records. Exercise JSON-only recommendations with synthetic skills in disposable tests. Build the deterministic catalog and read it from the installed tarball.
+- [x] Bundle approved historical pins and load them in the CLI for lock validation. [Registry fixtures](../test/registry.test.ts) cover archived dependencies and duplicate pins. [Transaction fixtures](../test/transaction.test.ts) restore exact bytes from a history record and prove a revoked pin blocks writes.
 - [ ] Review candidate sources individually. Record licensing, notice mapping, actual skill names, commit SHA, resource hash, applicability and justification. The bundled skill list is empty pending human review. Add approved history preservation checks as the first approved pins are introduced.
 
 **Gate** — Catalog validates offline. A contributor can add a standard package-based detection rule and recommendation using only JSON and tests. Review can continue toward the 8–15 target through beta.
@@ -47,8 +48,9 @@
 
 ## M6 — Project lifecycle · beta
 
-- [ ] Implement local list and exact install first. Then add configure, add, remove and update through the shared planner. Support short and full IDs, targeted updates, exclusions and drift suggestions.
-- [ ] Apply consistent flags, error handling, non-TTY exits and confirmation policy across commands. Include dry-run previews of exact targets and state changes.
+- [x] Implement local list and exact install, followed by configure, add, remove and update through the shared planner. [Lifecycle fixtures](../test/lifecycle.test.ts) exercise local status, historical restore, short and full IDs, shared dependencies, orphan retention, exclusions and targeted updates. The bundled catalog still awaits source review.
+- [x] Apply consistent flags, error handling, non-TTY exits and confirmation policy. Preview exact targets and state changes in dry runs. Exercise redirected list and install from the packed package.
+- [x] Add an end-to-end fixture for the detected and manual setup journeys. Exercise all seven commands, cancelled updates, backed-up replacements, shared destinations and restoration in a fresh checkout. The cross-platform CI matrix runs the fixture.
 - [ ] Run [the complete journey](TESTING.md) and packed artifact tests on all supported operating systems. Verify all five native clients. Fix path assumptions before documenting them.
 
 **Gate** — All seven commands pass the fixture matrix. No unexplained file changes or silent pin advances. Prepare a local beta tarball and release notes.
@@ -56,8 +58,9 @@
 ## M7 — Public 0.1 readiness
 
 - [ ] Complete [verification gates](TESTING.md). Record catalog coverage, omissions, toolchain versions, agent evidence, known limitations and recovery steps. Review dependency and distribution licenses.
-- [ ] Write README quick start, command examples, Git workflows, configuration reference, troubleshooting, CONTRIBUTING, code of conduct, vulnerability reporting policy and changelog. Add issue forms and PR review checklist. Keep this plan linked to maintained contracts.
-- [ ] Recheck npm name, repository identity and package contents. Update branding consistently if needed. Configure protected manual release with Changesets and npm trusted publishing where supported. Verify via dry run. Never publish from a pull request.
+- [x] Add the [README](../README.md), contribution guide, code of conduct, vulnerability reporting policy, changelog, and GitHub issue and PR templates.
+- [x] Recheck the proposed npm name and repository identity. Add [release preparation](RELEASE.md) for a tested tarball, checksum, bundled notice review and protected manual workflow.
+- [ ] Confirm the final package identity and copyright holder. Configure npm trusted publishing after release approval and verify the actual publishing configuration. Never publish from a pull request.
 - [ ] Present package digest, test results and outstanding risks for release approval. Publication is a separate external action.
 
 **Done** — A clean packaged installation fulfills the product brief, safety guarantees and compatibility matrix. Move to [language expansion](ROADMAP.md) after 0.1. Keep future features outside this release.

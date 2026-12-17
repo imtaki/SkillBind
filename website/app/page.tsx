@@ -393,7 +393,7 @@ export default function Home() {
                 </div>
                 <div>
                   <dt>Lifecycle commands</dt>
-                  <dd>Six specified for beta</dd>
+                  <dd>Six available in the source CLI</dd>
                 </div>
                 <div>
                   <dt>Approved skill pins</dt>

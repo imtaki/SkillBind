@@ -2,7 +2,8 @@ import type { z } from "zod";
 import { agentIds, agents } from "../agents/catalog.ts";
 import { resolveSkills, type SkillResolution } from "../core/skills.ts";
 import { desiredTargets } from "../core/targets.ts";
-import type { Skill } from "../registry/schemas.ts";
+import { pinKey } from "../registry/pins.ts";
+import type { Skill, SkillHistory } from "../registry/schemas.ts";
 import {
   configSchema,
   lockSchema,
@@ -14,7 +15,7 @@ export const configFile = "skillbind.json";
 export const lockFile = "skillbind-lock.json";
 export const maxStateBytes = 1024 * 1024;
 const guidance =
-  "Restore valid state from Git or reconcile with configure when available.";
+  "Restore valid state from Git or run skillbind configure to reconcile.";
 
 export class InvalidProjectState extends Error {}
 
@@ -138,19 +139,11 @@ export function lockFor(
 
 export type ApprovedHistory = ReadonlyMap<
   string,
-  readonly { skill: Skill; revoked?: boolean }[]
+  Readonly<SkillHistory["revisions"]>
 >;
 
 function matches(entry: ProjectLock["skills"][string], skill: Skill) {
-  const source = skill.source;
-  return (
-    entry.name === skill.installName &&
-    entry.integrity === skill.integrity &&
-    entry.source.type === source.type &&
-    entry.source.repository === source.repository &&
-    entry.source.path === source.path &&
-    entry.source.commit === source.commit
-  );
+  return pinKey({ ...entry, installName: entry.name }) === pinKey(skill);
 }
 
 export function validateLock(
@@ -208,9 +201,15 @@ export function readLockedSelection(
   reconcile: boolean,
 ) {
   try {
-    const { resolution } = validateLock(config, lock, catalog, history);
+    const { resolution, revoked } = validateLock(
+      config,
+      lock,
+      catalog,
+      history,
+    );
     return {
       resolution,
+      revoked,
       owned: desiredTargets(resolution, config.agents),
       ambiguous: [],
     };
@@ -233,9 +232,15 @@ export function readLockedSelection(
     skills: Object.keys(lock.skills),
     excludedSkills: [],
   };
-  const { resolution } = validateLock(oldSelection, lock, catalog, history);
+  const { resolution, revoked } = validateLock(
+    oldSelection,
+    lock,
+    catalog,
+    history,
+  );
   return {
     resolution,
+    revoked,
     owned: [],
     ambiguous: desiredTargets(resolution, oldAgents),
   };
@@ -245,8 +250,11 @@ export function resolveWithLockedPins(
   config: ProjectConfig,
   catalog: ReadonlyMap<string, Skill>,
   previous?: SkillResolution,
+  advance?: ReadonlySet<string>,
 ) {
   const pins = new Map(catalog);
-  for (const skill of previous?.ordered ?? []) pins.set(skill.id, skill);
+  for (const skill of previous?.ordered ?? [])
+    if (!advance?.has(skill.id) || !catalog.has(skill.id))
+      pins.set(skill.id, skill);
   return resolveSkills(pins, config.skills, config.excludedSkills);
 }

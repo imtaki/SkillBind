@@ -16,6 +16,10 @@ Use Vitest and disposable projects with deterministic local sources. Inject file
 
 ## End-to-end journey
 
+The [release journey fixture](../test/lifecycle.test.ts) runs in CI with both a
+detected Next.js project and a manual project. It uses synthetic skills and
+disposable recovery and checkout directories.
+
 1. Initialize a Next.js project with Claude Code, Codex and Cursor. Confirm three selected agents yield two destinations. Decline one recommendation.
 2. Repeat setup, list and restore. Expect no duplicate recommendations, no repeated preselection of the exclusion and zero unnecessary writes.
 3. Add a root sharing a dependency, modify one physical copy, preview an update and cancel. Assert byte-identical checkout. Require explicit backed-up replacement on retry.
@@ -28,3 +32,9 @@ Use Vitest and disposable projects with deterministic local sources. Inject file
 CI runs on Ubuntu, Windows and macOS at the supported Node floor and current supported LTS. Require formatting, type checks, registry checks, offline tests, build and packed smoke test. Separate opt-in upstream checks verify pinned retrieval, content, licenses and notices without following mutable branches.
 
 Before public release record each of the five client versions, OS, discovered path and successful recognition of a harmless fixture using native discovery. Check duplicate discovery with both roots present. Do not claim compatibility solely from an adapter table. Review plain terminal output, cancellation, recovery documentation and network traces. Time a small warm and cold setup separately. Report unresolved gaps and block unsupported claims.
+
+| Client | Native discovery evidence |
+| --- | --- |
+| Codex CLI 0.178.0 on Windows | The [App Server skill list](https://developers.openai.com/codex/app-server/#skills) returned one enabled synthetic fixture from `.agents/skills` with a same-named fixture also present under `.claude/skills`. The two descriptions identified which copy was discovered. This check used a disposable project and did not invoke the skill. |
+| OpenCode 2.6.1 on Windows | The native `skill.list` API returned one synthetic fixture from `.agents/skills` when a same-named fixture was also present under `.claude/skills`. The two descriptions identified which copy was discovered. The check used a private loopback server and did not invoke the skill. |
+| Claude Code, Cursor and GitHub Copilot | Native discovery still needs verification. |

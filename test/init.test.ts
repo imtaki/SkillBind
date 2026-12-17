@@ -40,7 +40,7 @@ function streams(columns = 80) {
 function wizard(
   cwd: string,
   lines: string[],
-  options: { dryRun?: boolean; yes?: boolean } = {},
+  options: { dryRun?: boolean; yes?: boolean; configure?: boolean } = {},
 ) {
   const terminal = streams();
   const signal = AbortSignal.timeout(5000);
@@ -89,6 +89,7 @@ function wizard(
     stage,
     dryRun: options.dryRun ?? false,
     yes: options.yes ?? false,
+    configure: options.configure ?? false,
   }).finally(() => {
     ui.close();
     terminal.close();
@@ -136,6 +137,15 @@ it("previews, cancels, applies shared targets and restores without unnecessary w
   await expect(restore.result).resolves.toBe(0);
   expect(restore.screen()).toContain("No changes.");
   expect(restore.stage).not.toHaveBeenCalled();
+  expect(await snapshot(root)).toEqual(after);
+
+  const configure = wizard(root, ["1", "", "", "", ""], {
+    configure: true,
+    dryRun: true,
+  });
+  await expect(configure.result).resolves.toBe(0);
+  expect(configure.screen()).toContain("Choose which exclusions to keep");
+  expect(configure.screen()).toContain("Create .agents/skills/declined");
   expect(await snapshot(root)).toEqual(after);
 });
 

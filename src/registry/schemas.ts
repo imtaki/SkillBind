@@ -121,5 +121,25 @@ export const skillSchema = z.strictObject({
   conflicts: unique(skillId).default([]),
 });
 
+export const historySchema = z
+  .strictObject({
+    id: skillId,
+    revisions: z
+      .array(
+        z.strictObject({ skill: skillSchema, revoked: z.boolean().optional() }),
+      )
+      .min(1),
+  })
+  .superRefine(({ id, revisions }, context) => {
+    for (const [index, { skill }] of revisions.entries())
+      if (skill.id !== id)
+        context.addIssue({
+          code: "custom",
+          path: ["revisions", index, "skill", "id"],
+          message: "Expected the same ID as the history record",
+        });
+  });
+
 export type Technology = z.infer<typeof technologySchema>;
 export type Skill = z.infer<typeof skillSchema>;
+export type SkillHistory = z.infer<typeof historySchema>;

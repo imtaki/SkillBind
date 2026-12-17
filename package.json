@@ -4,6 +4,10 @@
   "private": true,
   "description": "Reviewed coding-agent skills for your project stack",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imtaki/SkillBind.git"
+  },
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": {
@@ -24,6 +28,7 @@
     "registry:generate": "node scripts/registry.ts schemas",
     "build": "tsdown && node scripts/registry.ts bundle",
     "test:pack": "node scripts/test-pack.mjs",
+    "release:prepare": "pnpm build && node scripts/test-pack.mjs --keep-artifact",
     "website:dev": "pnpm --filter @skillbind/website dev",
     "website:build": "pnpm --filter @skillbind/website build"
   },

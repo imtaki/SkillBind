@@ -29,6 +29,8 @@ export function showTarget({ line }: Terminal, target: Target) {
     if (target.desired.dependencies.length)
       line(`  Depends on ${target.desired.dependencies.join(", ")}`);
   }
+  if (target.requiredBy.length)
+    line(`  Required by ${target.requiredBy.join(", ")}`);
   if (target.backup) line(`  Backup ${target.backup}`);
   for (const { path, change } of target.files) line(`  ${change} ${path}`);
 }
@@ -36,6 +38,7 @@ export function showTarget({ line }: Terminal, target: Target) {
 export function showPreview(ui: Terminal, preview: Preview) {
   if (
     !preview.state.length &&
+    !preview.preservedTargets.length &&
     preview.targets.every(({ action }) => action === "unchanged")
   ) {
     ui.line("No changes.");
@@ -59,5 +62,5 @@ export function showResult({ line }: Terminal, preview: Preview) {
   );
   for (const { backup } of preview.targets)
     if (backup) line(`Backup kept at ${backup}`);
-  line("Run skillbind init to review or restore this setup.");
+  line("Run skillbind list to inspect this setup.");
 }

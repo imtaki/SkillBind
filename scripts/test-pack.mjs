@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, execSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -33,6 +34,7 @@ try {
   );
   assert.deepEqual(result.files.map(({ path }) => path).sort(), [
     "LICENSE",
+    "README.md",
     "dist/catalog.json",
     "dist/clack-core.LICENSE",
     "dist/clack-prompts.LICENSE",
@@ -41,6 +43,7 @@ try {
     "dist/fast-string-truncated-width.LICENSE",
     "dist/fast-string-width.LICENSE",
     "dist/fast-wrap-ansi.LICENSE",
+    "dist/schemas/history.schema.json",
     "dist/schemas/skill.schema.json",
     "dist/schemas/skillbind-lock.schema.json",
     "dist/schemas/skillbind.schema.json",
@@ -77,6 +80,7 @@ try {
   );
   assert.ok(catalog.technologies.some(({ id }) => id === "nextjs"));
   assert.equal(catalog.technologies.length, 40);
+  assert.ok(Array.isArray(catalog.history));
   for (const [name, version] of [
     ["skillbind", "version"],
     ["skillbind-lock", "lockfileVersion"],
@@ -99,8 +103,103 @@ try {
     status: 3,
     stderr: /requires an interactive terminal/,
   });
+  assert.match(cli("list"), /No SkillBind configuration/);
+  assert.throws(() => cli("install"), { status: 2 });
+  await writeFile(
+    join(fixture, "skillbind.json"),
+    JSON.stringify({
+      version: 1,
+      technologies: [],
+      agents: ["codex"],
+      skills: [],
+      excludedSkills: [],
+    }),
+  );
+  await writeFile(
+    join(fixture, "skillbind-lock.json"),
+    JSON.stringify({ lockfileVersion: 1, skills: {} }),
+  );
+  assert.match(cli("list"), /No skills are locked/);
+  assert.match(cli("install"), /No changes/);
+  assert.match(cli("update", "--dry-run"), /No reviewed updates available/);
+  assert.throws(() => cli("add", "missing", "--dry-run"), { status: 2 });
+
+  // Inject a synthetic archive into the disposable installed copy only.
+  const archived = {
+    id: "fixtures/archived",
+    name: "Archived fixture",
+    installName: "archived",
+    description: "Synthetic packed CLI fixture.",
+    publisher: "Fixture",
+    trust: "community",
+    license: "MIT",
+    source: {
+      type: "github",
+      repository: "fixtures/repository",
+      path: "skills/archived",
+      commit: "1234567890abcdef".repeat(3).slice(0, 40),
+    },
+    integrity: `sha256-${"1234567890abcdef".repeat(4)}`,
+    dependencies: [],
+    conflicts: [],
+    noticePaths: [],
+  };
+  await writeFile(
+    join(installed, "dist/catalog.json"),
+    JSON.stringify({
+      ...catalog,
+      history: [
+        { id: archived.id, revisions: [{ skill: archived, revoked: true }] },
+      ],
+    }),
+  );
+  await writeFile(
+    join(fixture, "skillbind.json"),
+    JSON.stringify({
+      version: 1,
+      technologies: [],
+      agents: ["codex"],
+      skills: [archived.id],
+      excludedSkills: [],
+    }),
+  );
+  const archivedLock = JSON.stringify({
+    lockfileVersion: 1,
+    skills: {
+      [archived.id]: {
+        name: archived.installName,
+        source: archived.source,
+        integrity: archived.integrity,
+        dependencies: [],
+        targets: [".agents/skills/archived"],
+      },
+    },
+  });
+  const lockPath = join(fixture, "skillbind-lock.json");
+  await writeFile(lockPath, archivedLock);
+  assert.match(cli("list"), /Locked pin revoked/);
+  assert.throws(() => cli("install"), {
+    status: 3,
+    stdout: /blocked: revoked/,
+  });
+  assert.equal(await readFile(lockPath, "utf8"), archivedLock);
+
+  if (process.argv.includes("--keep-artifact")) {
+    const bytes = await readFile(join(root, tarball));
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    const destination = join("artifacts", "release");
+    await mkdir(destination, { recursive: true });
+    await writeFile(join(destination, tarball), bytes);
+    await writeFile(
+      join(destination, `${tarball}.sha256`),
+      `${digest}  ${tarball}\n`,
+    );
+    console.log(`Verified package ${join(destination, tarball)}`);
+    console.log(`SHA-256 ${digest}`);
+  }
+
   console.log(
-    "Packed CLI passed help, version, argument-error, redirected init, catalog, and state-schema smoke checks.",
+    "Packed CLI passed help, version, argument-error, redirected init, lifecycle, catalog, and state-schema smoke checks.",
   );
 } finally {
   await rm(root, { force: true, recursive: true });
