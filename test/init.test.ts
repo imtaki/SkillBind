@@ -74,7 +74,11 @@ function wizard(
       ],
     }),
   ];
-  const stage = vi.fn(async () => ({ files, modes: new Map() }));
+  const modes = new Map([
+    ["SKILL.md", 0o600],
+    ["scripts/helper.sh", 0o700],
+  ]);
+  const stage = vi.fn(async () => ({ files, modes }));
   terminal.input.end(`${lines.join("\n")}\n`);
   const result = initialize({
     cwd,
