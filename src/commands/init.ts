@@ -8,10 +8,9 @@ import {
 import { resolveSkills } from "../core/skills.ts";
 import { detectProject } from "../detection/project.ts";
 import { inspectSelection, type PlanOptions } from "../installer/plan.ts";
-import { planProject } from "../installer/transaction.ts";
 import type { Skill, Technology } from "../registry/schemas.ts";
-import { showPreview, showResult, showTarget } from "../ui/preview.ts";
 import { Cancelled, type Item, type Terminal } from "../ui/terminal.ts";
+import { review } from "./review.ts";
 
 type InitOptions = {
   cwd: string;
@@ -23,9 +22,9 @@ type InitOptions = {
   signal: AbortSignal;
   stage?: PlanOptions["stage"];
   history?: ApprovedHistory;
+  configure?: boolean;
 };
 const cancel = { value: "cancel", label: "Cancel" };
-const back = { value: "back", label: "Back to selections" };
 
 function skillDetails(
   ui: Terminal,
@@ -48,77 +47,6 @@ function skillDetails(
   );
 }
 
-async function review(
-  options: InitOptions,
-  plan: PlanOptions,
-): Promise<"back" | 0 | 3> {
-  const { ui, dryRun, yes, signal } = options;
-  const decisions = new Map<string, "adopt" | "backup">();
-  while (true) {
-    const operation = await planProject({ ...plan, decisions });
-    const { preview } = operation;
-    const changed = showPreview(ui, preview);
-    if (dryRun) {
-      ui.line("Dry run complete.");
-      return preview.blocked ? 3 : 0;
-    }
-
-    if (preview.blocked) {
-      for (const target of preview.targets.filter(({ blocked }) => blocked)) {
-        const adopt = target.action === "adopt";
-        const replace =
-          target.reason === "modified" ||
-          ((target.reason === "unmanaged" || target.reason === "ownership") &&
-            target.desired);
-        const choices = [
-          { value: "keep", label: "Keep files and defer this plan" },
-          ...(adopt
-            ? [{ value: "adopt", label: "Adopt the identical files" }]
-            : []),
-          ...(replace
-            ? [
-                {
-                  value: "backup",
-                  label: target.desired
-                    ? "Back up and replace"
-                    : "Back up and remove",
-                },
-              ]
-            : []),
-          { value: "diff", label: "Show file changes" },
-          ...(plan.intent.kind === "configure" ? [back] : []),
-          cancel,
-        ];
-        let choice = await ui.choose(`Resolve ${target.path}`, choices);
-        while (choice === "diff") {
-          showTarget(ui, target);
-          choice = await ui.choose(`Resolve ${target.path}`, choices);
-        }
-        if (choice === "cancel") throw new Cancelled();
-        if (choice === "back") return "back";
-        if (choice === "keep") return 3;
-        decisions.set(target.path, choice === "adopt" ? "adopt" : "backup");
-      }
-      continue;
-    }
-    if (!changed) return 0;
-    const removes = preview.targets.some(({ action }) => action === "remove");
-    if (!yes || decisions.size || removes) {
-      const approval = await ui.choose("Apply these changes?", [
-        cancel,
-        { value: "apply", label: "Apply this plan" },
-        ...(plan.intent.kind === "configure" ? [back] : []),
-      ]);
-      if (approval === "back") return "back";
-      if (approval !== "apply") throw new Cancelled();
-    }
-    signal.throwIfAborted();
-    await operation.apply(preview);
-    showResult(ui, preview);
-    return 0;
-  }
-}
-
 export async function initialize(options: InitOptions): Promise<0 | 3> {
   const { ui, technologies, skills, history, cwd, signal } = options;
   const catalog = new Map(skills.map((skill) => [skill.id, skill]));
@@ -126,6 +54,10 @@ export async function initialize(options: InitOptions): Promise<0 | 3> {
     technologies.map((technology) => [technology.id, technology]),
   );
   const saved = await inspectSelection(cwd, catalog, history);
+  if (options.configure && !saved.config)
+    throw new InvalidProjectState(
+      "No configured project. Run skillbind init first.",
+    );
   const plan = {
     cwd: saved.root,
     catalog,
@@ -137,15 +69,14 @@ export async function initialize(options: InitOptions): Promise<0 | 3> {
   ui.line("SkillBind setup");
   let action = "new";
   if (saved.config) {
-    action = await ui.choose(
-      "This project already has a SkillBind configuration.",
-      [
-        { value: "configure", label: "Configure current selections" },
-        { value: "restore", label: "Restore locked skills" },
-        { value: "redetect", label: "Review detected technologies" },
-        cancel,
-      ],
-    );
+    action = options.configure
+      ? "configure"
+      : await ui.choose("This project already has a SkillBind configuration.", [
+          { value: "configure", label: "Configure current selections" },
+          { value: "restore", label: "Restore locked skills" },
+          { value: "redetect", label: "Review detected technologies" },
+          cancel,
+        ]);
     if (action === "cancel") throw new Cancelled();
     if (action === "restore") {
       const result = await review(options, {
@@ -207,7 +138,21 @@ export async function initialize(options: InitOptions): Promise<0 | 3> {
   let selectedAgents =
     saved.config?.agents ?? detection.agents.map(({ id }) => id);
   const choices = new Map<string, boolean>();
-  const exclusions = saved.config?.excludedSkills ?? [];
+  let exclusions = saved.config?.excludedSkills ?? [];
+  if (options.configure && exclusions.length) {
+    const preference = await ui.pick({
+      message: "Choose which exclusions to keep",
+      items: exclusions.map((id) => ({
+        value: id,
+        label: catalog.get(id)?.name ?? id,
+        group: "Excluded skills",
+        hint: id,
+      })),
+      selected: exclusions,
+    });
+    if (preference.action === "back") throw new Cancelled();
+    exclusions = preference.selected;
+  }
   const allowedDependencies = new Set<string>();
   const pinned = new Map(catalog);
   for (const skill of saved.previous?.ordered ?? [])
@@ -377,10 +322,13 @@ export async function initialize(options: InitOptions): Promise<0 | 3> {
         skills: selectedSkills,
         excludedSkills: [...nextExclusions],
       };
-      const result = await review(options, {
-        ...plan,
-        intent: { kind: "configure", config },
-      });
+      const result = await review(
+        { ...options, allowBack: true },
+        {
+          ...plan,
+          intent: { kind: "configure", config },
+        },
+      );
       if (result !== "back") return result;
       step = items.length ? "skills" : "agents";
     }

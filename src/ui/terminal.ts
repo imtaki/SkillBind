@@ -3,6 +3,7 @@ import type { ReadStream, WriteStream } from "node:tty";
 import { isCancel, select } from "@clack/prompts";
 
 export class Cancelled extends Error {}
+export class InteractionRequired extends Error {}
 
 export function terminalText(text: string) {
   return Array.from(text, (character) => {

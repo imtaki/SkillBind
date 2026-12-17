@@ -194,11 +194,28 @@ export async function inspectProject(cwd: string) {
     };
   }
 
+  async function listDirectories(path: string) {
+    const start = await inspect(path, "directory");
+    if (!start) return [];
+    const names: string[] = [];
+    let count = 0;
+    for await (const entry of await opendir(start.filename)) {
+      if (++count > maxSiblings)
+        throw new Error("Too many sibling paths to list");
+      if (entry.isDirectory() || entry.isSymbolicLink()) names.push(entry.name);
+    }
+    const end = await inspect(path, "directory");
+    if (!end || !sameSnapshot(start.stat, end.stat))
+      throw new Error("Directory changed while listing it");
+    return names.sort();
+  }
+
   return {
     root,
     inspect,
     readFile,
     readTree,
+    listDirectories,
   };
 }
 

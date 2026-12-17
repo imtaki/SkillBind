@@ -57,6 +57,76 @@ describe("registry", () => {
     });
   });
 
+  it("accepts archived dependencies of a skill no longer offered in the active catalog", async () => {
+    const root = await temporaryProject();
+    const guide = skill("guide", { dependencies: ["fixtures/shared"] });
+    const shared = skill("shared");
+    await write(
+      root,
+      "history/fixtures/guide.json",
+      JSON.stringify({
+        id: guide.id,
+        revisions: [{ skill: guide }],
+      }),
+    );
+    expect(() => loadCatalog(root)).toThrow(
+      /Invalid reference fixtures\/shared/,
+    );
+    await write(
+      root,
+      "history/fixtures/shared.json",
+      JSON.stringify({
+        id: shared.id,
+        revisions: [{ skill: shared, revoked: true }],
+      }),
+    );
+    expect(loadCatalog(root)).toMatchObject({
+      skills: [],
+      history: [
+        { id: guide.id, revisions: [{ skill: guide }] },
+        { id: shared.id, revisions: [{ skill: shared, revoked: true }] },
+      ],
+    });
+  });
+
+  it("rejects history entries with the wrong skill ID or an ambiguous pin", async () => {
+    const root = await temporaryProject();
+    const guide = skill("guide");
+    const file = "history/fixtures/guide.json";
+    await write(
+      root,
+      file,
+      JSON.stringify({
+        id: guide.id,
+        revisions: [{ skill: skill("other") }],
+      }),
+    );
+    expect(() => loadCatalog(root)).toThrow(/revisions\.0\.skill\.id/);
+    await write(
+      root,
+      file,
+      JSON.stringify({
+        id: guide.id,
+        revisions: [{ skill: guide }, { skill: guide, revoked: true }],
+      }),
+    );
+    expect(() => loadCatalog(root)).toThrow(
+      /revisions\.1\.skill.*Pin already exists/,
+    );
+    await write(root, "skills/fixtures/guide.json", JSON.stringify(guide));
+    await write(
+      root,
+      file,
+      JSON.stringify({
+        id: guide.id,
+        revisions: [{ skill: guide, revoked: true }],
+      }),
+    );
+    expect(() => loadCatalog(root)).toThrow(
+      /revisions\.0\.skill.*Pin already exists/,
+    );
+  });
+
   it("identifies invalid source paths, placeholders and filenames", async () => {
     const guide = skill("guide");
     const badPath = await catalog(

@@ -1,7 +1,9 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { z } from "zod";
+import { pinKey } from "./pins.ts";
 import {
+  historySchema,
   type Skill,
   skillSchema,
   type Technology,
@@ -121,8 +123,10 @@ function validateGraph<T extends { id: string }>(
 export function loadCatalog(root: string) {
   const technologies = readDefinitions(root, "technologies", technologySchema);
   const skills = readDefinitions(root, "skills", skillSchema);
+  const history = readDefinitions(root, "history", historySchema);
   const technologyById = index(technologies);
   const skillById = index(skills);
+  const historyById = index(history);
   const aliases = new Map<string, Technology>();
   const installs = new Map<string, Skill>();
 
@@ -175,6 +179,41 @@ export function loadCatalog(root: string) {
     }
   }
 
+  for (const { file, value } of history) {
+    if (file !== `history/${value.id}.json`)
+      invalid(file, "id", `Expected history/${value.id}.json`);
+    const current = skillById.get(value.id)?.value;
+    const pins = new Set(current ? [pinKey(current)] : []);
+    for (const [position, { skill }] of value.revisions.entries()) {
+      const field = `revisions.${position}.skill`;
+      const pin = pinKey(skill);
+      if (pins.has(pin))
+        invalid(
+          file,
+          field,
+          "Pin already exists in current or historical skills",
+        );
+      pins.add(pin);
+      for (const kind of ["dependencies", "conflicts"] as const) {
+        for (const [index, id] of skill[kind].entries()) {
+          if (id === skill.id || (!skillById.has(id) && !historyById.has(id)))
+            invalid(
+              file,
+              `${field}.${kind}.${index}`,
+              `Invalid reference ${id}`,
+            );
+        }
+      }
+    }
+    // Historical edges describe specific revisions, so validating their union
+    // as a graph would conflate locks from different points in time.
+    value.revisions.sort(({ skill: a }, { skill: b }) => {
+      const left = pinKey(a);
+      const right = pinKey(b);
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
+  }
+
   validateGraph(technologyById, "implies", (value) => value.implies);
   const closures = validateGraph(
     skillById,
@@ -200,6 +239,7 @@ export function loadCatalog(root: string) {
   return {
     technologies: technologies.map(({ value }) => value),
     skills: skills.map(({ value }) => value),
+    history: history.map(({ value }) => value),
     technologyById: new Map(technologies.map(({ value }) => [value.id, value])),
     skillById: new Map(skills.map(({ value }) => [value.id, value])),
     technologiesByAlias: aliases,

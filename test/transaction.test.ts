@@ -14,6 +14,7 @@ import type { ProjectConfig } from "../src/config/schemas.ts";
 import { parseLock } from "../src/config/state.ts";
 import { hashFiles } from "../src/installer/payload.ts";
 import { planProject } from "../src/installer/transaction.ts";
+import { loadCatalog } from "../src/registry/catalog.ts";
 import { skill } from "./catalog-fixtures.ts";
 import { snapshot, temporaryProject, write } from "./project.ts";
 
@@ -133,9 +134,26 @@ it("restores old pinned bytes after a catalog update and blocks writes for a rev
   };
   const before = await snapshot(cwd);
   await expect(planProject(input)).rejects.toThrow(/compatible SkillBind/);
+  const registry = await temporaryProject();
+  await write(registry, `skills/${newer.id}.json`, JSON.stringify(newer));
+  async function loadHistory(revoked: boolean) {
+    await write(
+      registry,
+      `history/${guide.id}.json`,
+      JSON.stringify({
+        id: guide.id,
+        revisions: [{ skill: guide, revoked }],
+      }),
+    );
+    const { skillById, history } = loadCatalog(registry);
+    return {
+      catalog: skillById,
+      history: new Map(history.map(({ id, revisions }) => [id, revisions])),
+    };
+  }
   const revoked = await planProject({
     ...input,
-    history: new Map([[guide.id, [{ skill: guide, revoked: true }]]]),
+    ...(await loadHistory(true)),
   });
   expect(revoked.preview.targets[0]).toMatchObject({
     path: primary,
@@ -148,7 +166,7 @@ it("restores old pinned bytes after a catalog update and blocks writes for a rev
   expect(await snapshot(cwd)).toEqual(before);
   const restore = await planProject({
     ...input,
-    history: new Map([[guide.id, [{ skill: guide }]]]),
+    ...(await loadHistory(false)),
   });
   await restore.apply(restore.preview);
   expect(stage).toHaveBeenCalledOnce();
