@@ -37,4 +37,5 @@ Before public release record each of the five client versions, OS, discovered pa
 | --- | --- |
 | Codex CLI 0.178.0 on Windows | The [App Server skill list](https://developers.openai.com/codex/app-server/#skills) returned one enabled synthetic fixture from `.agents/skills` with a same-named fixture also present under `.claude/skills`. The two descriptions identified which copy was discovered. This check used a disposable project and did not invoke the skill. |
 | OpenCode 2.6.1 on Windows | The native `skill.list` API returned one synthetic fixture from `.agents/skills` when a same-named fixture was also present under `.claude/skills`. The two descriptions identified which copy was discovered. The check used a private loopback server and did not invoke the skill. |
-| Claude Code, Cursor and GitHub Copilot | Native discovery still needs verification. |
+| GitHub Copilot CLI 1.0.128 on Windows | The [native skill list](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) returned one enabled synthetic fixture from `.agents/skills` when a same-named fixture was also present under `.claude/skills`. The two descriptions identified which copy was discovered. The check used a disposable project and did not invoke the skill. |
+| Claude Code and Cursor | Native discovery still needs verification. |
