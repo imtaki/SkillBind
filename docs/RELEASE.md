@@ -19,6 +19,8 @@ for the same release revision in [TESTING.md](TESTING.md).
 - Windows, Node.js 26.14.0, pnpm 11.25.0, and npm 11.21.3. Lint, typecheck,
   registry validation, CLI build, offline pack smoke test, and website build
   passed. The test suite reported 82 passing tests and one POSIX-only skip.
+- Windows also passed lint, typecheck, registry validation, the CLI build,
+  the offline pack smoke test, and the same 82 tests with Node.js 22.20.0.
 - `npm publish ./artifacts/release/skillbind-0.1.0.tgz --dry-run --offline --ignore-scripts`
   verified the 19 package entries while the manifest remained private.
 - Tarball SHA-256 `3abb662426677661e47fe8cffc53f78a017a161da1c7c1777f88b70aaa3f360d`.
