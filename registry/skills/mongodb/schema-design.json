@@ -1,0 +1,17 @@
+{
+  "id": "mongodb/schema-design",
+  "name": "MongoDB Schema Design",
+  "installName": "mongodb-schema-design",
+  "description": "Design and review MongoDB document schemas, model relationships, and choose validation and migration patterns.",
+  "publisher": "MongoDB",
+  "trust": "official",
+  "license": "Apache-2.0",
+  "source": {
+    "type": "github",
+    "repository": "mongodb/agent-skills",
+    "path": "skills/mongodb-schema-design",
+    "commit": "8ac2ad547e92e29c2c4e4ceb692088a214e14967"
+  },
+  "integrity": "sha256-c810fa1c30bf1d97e7488aba349a9c353984e08e107c68c0f5e9b089178fb825",
+  "noticePaths": ["LICENSE"]
+}

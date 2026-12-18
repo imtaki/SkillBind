@@ -2,7 +2,7 @@
 
 Author one JSON file per definition under registry/technologies/<category>/<id>.json and registry/skills/<publisher>/<slug>.json. Generate matching schemas under registry/schemas/. Validate with strict Zod objects, reject unknown fields, require normalized lowercase kebab-case identifiers, and sort by stable IDs. Do not fetch a live catalog at runtime.
 
-Run `pnpm registry:check` to validate definitions, graphs and schema freshness. Run `pnpm registry:generate` after changing validation schemas. The build writes the sorted `dist/catalog.json` bundled in the tarball. Empty optional lists can be omitted from definition files. The initial bundle has 40 technology records and zero approved skill pins.
+Run `pnpm registry:check` to validate definitions, graphs and schema freshness. Run `pnpm registry:generate` after changing validation schemas. The build writes the sorted `dist/catalog.json` bundled in the tarball. Empty optional lists can be omitted from definition files. The bundle has 40 technology records. MongoDB has an optional schema design recommendation.
 
 ## Shape examples
 
