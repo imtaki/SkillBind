@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { recommendSkills } from "../src/core/recommendations.ts";
 import { loadCatalog } from "../src/registry/catalog.ts";
 import type { Skill, Technology } from "../src/registry/schemas.ts";
 import { skill, technology } from "./catalog-fixtures.ts";
@@ -32,7 +33,45 @@ describe("registry", () => {
       id: "nextjs",
       implies: ["react"],
     });
-    expect(result.skills).toEqual([]);
+  });
+
+  it("offers MongoDB schema design as one optional skill", () => {
+    const { skillById, technologyById } = loadCatalog("registry");
+    const id = "mongodb/schema-design";
+    expect(skillById.get(id)).toMatchObject({
+      installName: "mongodb-schema-design",
+      noticePaths: ["LICENSE"],
+      dependencies: [],
+    });
+    const result = recommendSkills(technologyById, ["mongodb"], [], []);
+    expect(result.recommendations).toMatchObject([
+      { id, priority: "optional", preselected: false },
+    ]);
+  });
+
+  it("retains the first MongoDB schema design pin in the catalog or history", () => {
+    const { skills, history } = loadCatalog("registry");
+    const historicalSkills = history.flatMap(({ revisions }) =>
+      revisions.map(({ skill }) => skill),
+    );
+    expect([...skills, ...historicalSkills]).toContainEqual(
+      expect.objectContaining({
+        id: "mongodb/schema-design",
+        installName: "mongodb-schema-design",
+        source: {
+          type: "github",
+          repository: "mongodb/agent-skills",
+          path: "skills/mongodb-schema-design",
+          commit: "8ac2ad547e92e29c2c4e4ceb692088a214e14967",
+        },
+        integrity:
+          "sha256-c810fa1c30bf1d97e7488aba349a9c353984e08e107c68c0f5e9b089178fb825",
+        license: "Apache-2.0",
+        noticePaths: ["LICENSE"],
+        dependencies: [],
+        conflicts: [],
+      }),
+    );
   });
 
   it("loads a package signal and recommendation defined entirely in JSON", async () => {

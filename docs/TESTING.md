@@ -31,6 +31,12 @@ disposable recovery and checkout directories.
 
 CI runs on Ubuntu, Windows and macOS at the supported Node floor and current supported LTS. Require formatting, type checks, registry checks, offline tests, build and packed smoke test. Separate opt-in upstream checks verify pinned retrieval, content, licenses and notices without following mutable branches.
 
+The MongoDB preview installed the single pinned skill from the packed CLI in a
+disposable Windows project and restored all 22 files byte for byte in a fresh
+project. The check replayed GitHub responses from the fetched upstream Git
+commit. GitHub's anonymous API rate limit blocked live retrieval during the
+rehearsal. CI results for this candidate on Ubuntu and macOS remain unverified.
+
 Before public release record each of the five client versions, OS, discovered path and successful recognition of a harmless fixture using native discovery. Check duplicate discovery with both roots present. Do not claim compatibility solely from an adapter table. Review plain terminal output, cancellation, recovery documentation and network traces. Time a small warm and cold setup separately. Report unresolved gaps and block unsupported claims.
 
 | Client | Native discovery evidence |

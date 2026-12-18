@@ -28,6 +28,20 @@ for the same release revision in [TESTING.md](TESTING.md).
 The public GitHub API reported that `main` was unprotected at this rehearsal.
 Enable branch protection before dispatching release preparation.
 
+### MongoDB preview on 2026-12-18
+
+- The private `skillbind@0.1.0` candidate bundles 40 technology definitions and
+  one optional skill, MongoDB Schema Design. The tarball has 19 package entries.
+- The tested tarball is `artifacts/release-candidate-34e77629/skillbind-0.1.0.tgz`.
+  Its SHA-256 is `56b24574e847488d48de86d661e84aeca1d5338c39729ef825b27910d5eaad3b`.
+  The offline packed CLI smoke test and npm publish dry run passed.
+- Windows checks passed on Node 22.20.0 and 26.14.0 with pnpm 11.25.0.
+  Both test runs reported 84 passes and one POSIX-only skip. The static website
+  built on Node 26.14.0.
+- The public npm registry returned HTTP 404 for `skillbind`. This records name
+  availability at the time of the check. Publication requires an authorized
+  npm account and confirmation of the copyright holder.
+
 ## Package and notice review
 
 The package allowlist includes the compiled CLI, static registry, generated

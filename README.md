@@ -2,7 +2,7 @@
 
 SkillBind turns local project evidence into a plan for installing reviewed coding agent skills. It shows the files it would write, the agent directories they go into, and the revisions it will lock before you approve changes.
 
-The CLI is in beta development. The bundled registry has 40 technology definitions. Skill recommendations will appear as sources pass review. See the [verification record](docs/TESTING.md) for native client evidence.
+The CLI is in beta development. The bundled registry has 40 technology definitions. MongoDB projects can opt into schema design guidance. Other stacks may have gaps in skill coverage. See the [verification record](docs/TESTING.md) for native client evidence.
 
 ## Try it locally
 

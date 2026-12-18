@@ -5,5 +5,12 @@
   "aliases": ["mongo"],
   "detection": {
     "facts": ["prisma-mongodb"]
-  }
+  },
+  "recommendations": [
+    {
+      "skill": "mongodb/schema-design",
+      "priority": "optional",
+      "reason": "MongoDB schema guidance helps when designing documents, relationships, and validation rules."
+    }
+  ]
 }
